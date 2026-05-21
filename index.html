@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capteur de frequence cardiaque Arduino</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>Rythme cardiaque</h1>
+    <div>BPM: <span id="data">Waiting for data...</span></div>
+    <p>bpm</p>
+    <canvas id="plotterChart" width="100" height="50"></canvas>  <!-- balise utilisée pour insérer un canevas dans le document HTML -->
+    <p align="center">temps</p>
+  <!-- javaScript -->
+    <script>
+        var ctx = document.getElementById('plotterChart').getContext('2d');
+        var chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Graphique',
+                    data: [],
+                    borderColor: 'rgb(20, 25, 25)',
+                    fill: false,
+                }]
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        type: 'realtime',
+                        realtime: {
+                            duration: 2000, // affiche seulement les 20 dernières secondes
+                            refresh: 1000, // rafraîchit toutes les secondes
+                            delay: 1000, // délai d'une seconde
+                        },
+                    }]
+                }
+            }
+        });
+
+        const eventSource = new EventSource('/data');
+
+        eventSource.onmessage = function(event) {
+            const data = event.data; // recupre la donnee graphique
+            const time = new Date().toLocaleTimeString(); // recupere l'heure actuelle
+            chart.data.labels.push(time);// ajout de time sur le graphique
+            chart.data.datasets[0].data.push(data); // ajout de data sur le graphique 
+            chart.update(); // update
+
+            document.getElementById('data').innerHTML = event.data;
+        };
+    </script>
+</body>
+</html>
